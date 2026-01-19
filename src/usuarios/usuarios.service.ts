@@ -13,12 +13,16 @@ export class UsuariosService {
     const senhaHash = await bcrypt.hash(createUsuarioDto.senha, 10);
     
     return this.prisma.usuario.create({
-      data: 
-      // {
-        // ...createUsuarioDto,
-        // senha: senhaHash, // Salva a senha criptografada
-        "Usuario Cadastrado com sucesso!"
-      // },
+      data: {
+        ...createUsuarioDto,
+        senha: senhaHash, // Salva a senha criptografada
+      },
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        criadoEm: true,
+      },
     });
   }
 
@@ -29,12 +33,30 @@ export class UsuariosService {
         nome: true,
         email: true,
         criadoEm: true,
-        // NÃO retorna a senha!
       },
     });
   }
 
-  findOne(id: number) {
+  // Buscar por nome usando LIKE (contains do Prisma)
+  async findByNome(nome: string) {
+    return this.prisma.usuario.findMany({
+      where: {
+        nome: {
+          contains: nome,
+          mode: 'insensitive', // Case-insensitive
+        },
+      },
+      select: {
+        id: true,
+        nome: true,
+        email: true,
+        criadoEm: true,
+      },
+    });
+  }
+
+  // Buscar por ID
+  async findOne(id: number) {
     return this.prisma.usuario.findUnique({
       where: { id },
       select: {

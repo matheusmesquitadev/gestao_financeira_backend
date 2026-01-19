@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { UsuariosService } from './usuarios.service';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
@@ -17,9 +17,13 @@ export class UsuariosController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar todos os usuários' })
+  @ApiOperation({ summary: 'Listar todos os usuários ou filtrar por nome' })
+  @ApiQuery({ name: 'nome', required: false, description: 'Filtrar por nome (LIKE)' })
   @ApiResponse({ status: 200, description: 'Lista de usuários' })
-  findAll() {
+  findAll(@Query('nome') nome?: string) {
+    if (nome) {
+      return this.usuariosService.findByNome(nome);
+    }
     return this.usuariosService.findAll();
   }
 
