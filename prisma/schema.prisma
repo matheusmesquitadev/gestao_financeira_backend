@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,10 +10,147 @@ datasource db {
 }
 
 model Usuario {
-  id    Int     @id @default(autoincrement())
-  nome  String
-  email String  @unique
-  senha String
-  status Int @default(1)
-  criadoEm DateTime @default(now())
+  id           Int          @id @default(autoincrement())
+  nome         String
+  email        String       @unique
+  senha        String
+  status       Int          @default(1)
+  criadoEm     DateTime     @default(now())
+  atualizadoEm DateTime     @updatedAt
+  
+  // Relacionamentos
+  categorias          Categoria[]
+  transacoes          Transacao[]
+  orcamentos          Orcamento[]
+  metas               Meta[]
+  gruposProprietario  Grupo[]              @relation("ProprietarioGrupo")
+  membrosGrupo        MembroGrupo[]
+
+  @@map("usuarios")
+}
+
+// Grupo para visualização conjunta (família, casal, empresa, etc)
+model Grupo {
+  id              Int             @id @default(autoincrement())
+  nome            String          // "Família Silva", "Casal", "Empresa XYZ"
+  descricao       String?
+  proprietarioId  Int             // Quem criou/administra o grupo
+  criadoEm        DateTime        @default(now())
+  atualizadoEm    DateTime        @updatedAt
+  
+  // Relacionamentos
+  proprietario    Usuario         @relation("ProprietarioGrupo", fields: [proprietarioId], references: [id], onDelete: Cascade)
+  membros         MembroGrupo[]
+  categorias      Categoria[]
+  transacoes      Transacao[]
+  orcamentos      Orcamento[]
+  metas           Meta[]
+
+  @@map("grupos")
+}
+
+// Usuários que fazem parte de um grupo
+model MembroGrupo {
+  id           Int      @id @default(autoincrement())
+  grupoId      Int
+  usuarioId    Int
+  papel        String   @default("MEMBRO") // ADMIN, MEMBRO, VISUALIZADOR
+  adicionadoEm DateTime @default(now())
+  
+  // Relacionamentos
+  grupo        Grupo    @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([grupoId, usuarioId]) // Um usuário não pode estar duplicado no mesmo grupo
+  @@map("membros_grupo")
+}
+
+enum TipoTransacao {
+  RECEITA
+  DESPESA
+
+  @@map("tipo_transacao")
+}
+
+model Categoria {
+  id           Int            @id @default(autoincrement())
+  nome         String
+  tipo         TipoTransacao
+  icone        String?
+  cor          String?
+  usuarioId    Int?           // NULL = categoria do grupo
+  grupoId      Int?           // NULL = categoria pessoal
+  criadoEm     DateTime       @default(now())
+  atualizadoEm DateTime       @updatedAt
+  
+  // Relacionamentos
+  usuario      Usuario?       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  grupo        Grupo?         @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  transacoes   Transacao[]
+  orcamentos   Orcamento[]
+
+  @@map("categorias")
+}
+
+model Transacao {
+  id           Int            @id @default(autoincrement())
+  tipo         TipoTransacao
+  valor        Decimal        @db.Decimal(10, 2)
+  descricao    String?
+  data         DateTime
+  categoriaId  Int
+  usuarioId    Int?           // Quem registrou (NULL se for do grupo)
+  grupoId      Int?           // NULL = transação pessoal
+  criadoEm     DateTime       @default(now())
+  atualizadoEm DateTime       @updatedAt
+  
+  // Relacionamentos
+  categoria    Categoria      @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  usuario      Usuario?       @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  grupo        Grupo?         @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, data])
+  @@index([grupoId, data])
+  @@index([categoriaId])
+  @@map("transacoes")
+}
+
+model Orcamento {
+  id           Int       @id @default(autoincrement())
+  valor        Decimal   @db.Decimal(10, 2)
+  mes          Int
+  ano          Int
+  categoriaId  Int
+  usuarioId    Int?      // NULL = orçamento do grupo
+  grupoId      Int?      // NULL = orçamento pessoal
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+  
+  // Relacionamentos
+  categoria    Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  usuario      Usuario?  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  grupo        Grupo?    @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, categoriaId, mes, ano], name: "orcamento_pessoal_unico")
+  @@unique([grupoId, categoriaId, mes, ano], name: "orcamento_grupo_unico")
+  @@map("orcamentos")
+}
+
+model Meta {
+  id             Int      @id @default(autoincrement())
+  nome           String
+  valorAlvo      Decimal  @db.Decimal(10, 2)
+  valorAtual     Decimal  @db.Decimal(10, 2) @default(0)
+  prazo          DateTime?
+  concluida      Boolean  @default(false)
+  usuarioId      Int?     // NULL = meta do grupo
+  grupoId        Int?     // NULL = meta pessoal
+  criadoEm       DateTime @default(now())
+  atualizadoEm   DateTime @updatedAt
+  
+  // Relacionamentos
+  usuario        Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  grupo          Grupo?   @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+
+  @@map("metas")
 }
