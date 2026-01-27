@@ -1,14 +1,13 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import 'dotenv/config';
 
-let prismaInstance: any = null;
+let prismaInstance: PrismaClient | null = null;
 
-async function getPrismaClient() {
+async function getPrismaClient(): Promise<PrismaClient> {
   if (!prismaInstance) {
-    const { PrismaClient } = await import('@prisma/client');
-    const { PrismaPg } = await import('@prisma/adapter-pg');
-    
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
       throw new Error('DATABASE_URL é obrigatório');
@@ -24,11 +23,10 @@ async function getPrismaClient() {
 
 @Injectable()
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
-  private prisma: any;
+  private prisma: PrismaClient | null = null;
 
   async onModuleInit() {
     this.prisma = await getPrismaClient();
-    await this.prisma.$connect();
   }
 
   async onModuleDestroy() {
@@ -38,6 +36,9 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
 
   get usuario() {
+    if (!this.prisma) {
+      throw new Error('PrismaService não foi inicializado');
+    }
     return this.prisma.usuario;
   }
 }
