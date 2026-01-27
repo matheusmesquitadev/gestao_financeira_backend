@@ -7,12 +7,31 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // ========== CONFIGURAÇÃO CORS ==========
+  app.enableCors({
+    origin: [
+      'http://localhost:5173',  // Vite dev local
+      'http://localhost:3000',  // Outra porta local
+      'https://relatorio-financeiro-ten.vercel.app', // Produção
+      process.env.FRONTEND_URL, // Variável de ambiente
+    ].filter(Boolean), // Remove valores undefined
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
+  // ========== PREFIXO GLOBAL (OPCIONAL) ==========
+  // Se suas rotas devem ter /api antes (ex: /api/usuarios)
+  app.setGlobalPrefix('api');
+
+  // ========== VALIDAÇÃO ==========
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,
   }));
 
+  // ========== SWAGGER ==========
   const config = new DocumentBuilder()
     .setTitle('Gestão Financeira API')
     .setDescription('API para gerenciar usuários e relatórios financeiros')
@@ -21,11 +40,12 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('api-docs', app, document); // Mudei de 'api' para 'api-docs' para não conflitar com o prefixo
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
   console.log(`✅ Aplicação rodando na porta ${port}`);
+  console.log(`📚 Documentação: http://localhost:${port}/api-docs`);
 }
 
 bootstrap().catch(error => {
