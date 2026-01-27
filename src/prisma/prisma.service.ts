@@ -1,22 +1,16 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { PrismaClient } from '@prisma/client';
 
 @Injectable()
-export class PrismaService implements OnModuleInit, OnModuleDestroy {
-  private prisma: any;
-
+export class PrismaService 
+  extends PrismaClient 
+  implements OnModuleInit, OnModuleDestroy 
+{
   async onModuleInit() {
-    const { PrismaClient } = await import('@prisma/client');
-    this.prisma = new PrismaClient();
-    await this.prisma.$connect();
+    await this.$connect();
   }
 
   async onModuleDestroy() {
-    if (this.prisma) {
-      await this.prisma.$disconnect();
-    }
-  }
-
-  get usuario() {
-    return this.prisma?.usuario;
+    await this.$disconnect();
   }
 }
