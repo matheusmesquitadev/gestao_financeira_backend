@@ -1,37 +1,43 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Pool } from 'pg';
+import 'dotenv/config';
+
+let prismaInstance: any = null;
+
+async function getPrismaClient() {
+  if (!prismaInstance) {
+    const { PrismaClient } = await import('@prisma/client');
+    const { PrismaPg } = await import('@prisma/adapter-pg');
+    
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error('DATABASE_URL é obrigatório');
+    }
+    
+    const pool = new Pool({ connectionString });
+    const adapter = new PrismaPg(pool);
+    
+    prismaInstance = new PrismaClient({ adapter });
+  }
+  return prismaInstance;
+}
 
 @Injectable()
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
-  private client: any;
+  private prisma: any;
 
   async onModuleInit() {
-    const { PrismaClient } = await import('@prisma/client');
-    this.client = new PrismaClient();
-    await this.client.$connect();
+    this.prisma = await getPrismaClient();
+    await this.prisma.$connect();
   }
 
   async onModuleDestroy() {
-    await this.client?.$disconnect();
+    if (this.prisma) {
+      await this.prisma.$disconnect();
+    }
   }
 
-  // Expor todos os modelos
   get usuario() {
-    return this.client.usuario;
-  }
-
-  get grupo() {
-    return this.client.grupo;
-  }
-
-  get meta() {
-    return this.client.meta;
-  }
-
-  get orcamento() {
-    return this.client.orcamento;
-  }
-
-  get transacao() {
-    return this.client.transacao;
+    return this.prisma.usuario;
   }
 }
