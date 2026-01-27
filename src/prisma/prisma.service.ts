@@ -19,6 +19,7 @@ async function getPrismaClient() {
     
     prismaInstance = new PrismaClient({ adapter });
   }
+  
   return prismaInstance;
 }
 
