@@ -1,11 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsInt, IsNotEmpty, Type } from 'class-validator';
+import { IsNumber, IsOptional, IsInt, IsNotEmpty } from 'class-validator';
 
 export class CreateOrcamentoDto {
   @ApiProperty({ example: 500.00 })
   @IsNumber()
   @IsNotEmpty()
-  @Type(() => Number)
   valor: number;
 
   @ApiProperty({ example: 1 })
