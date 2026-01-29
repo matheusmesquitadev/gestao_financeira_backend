@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
-import { PrismaService } from './prisma/prisma.service';
+import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CategoriasModule } from './modules/financeiro/categorias/categorias.module';
 import { DashboardModule } from './modules/financeiro/dashboard/dashboard.module';
@@ -13,8 +13,8 @@ import { OrcamentosModule } from './modules/financeiro/orcamentos/orcamentos.mod
 
 
 @Module({
-  imports: [UsuariosModule, AuthModule, CategoriasModule, DashboardModule, GruposModule,MetasModule, OrcamentosModule, TransacoesModule],
+  imports: [PrismaModule, UsuariosModule, AuthModule, CategoriasModule, DashboardModule, GruposModule, MetasModule, OrcamentosModule, TransacoesModule],
   controllers: [AppController],
-  providers: [AppService,PrismaService],
+  providers: [AppService],
 })
 export class AppModule {}

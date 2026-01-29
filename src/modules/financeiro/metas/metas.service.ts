@@ -1,26 +1,62 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateMetaDto } from './dto/create-meta.dto';
 import { UpdateMetaDto } from './dto/update-meta.dto';
 
 @Injectable()
 export class MetasService {
-  create(createMetaDto: CreateMetaDto) {
-    return 'This action adds a new meta';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(createMetaDto: CreateMetaDto) {
+    return this.prisma.meta.create({
+      data: {
+        ...createMetaDto,
+        ...(createMetaDto.prazo && { prazo: new Date(createMetaDto.prazo) }),
+      },
+      include: {
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  findAll() {
-    return `This action returns all metas`;
+  async findAll() {
+    return this.prisma.meta.findMany({
+      include: {
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} meta`;
+  async findOne(id: number) {
+    return this.prisma.meta.findUnique({
+      where: { id },
+      include: {
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  update(id: number, updateMetaDto: UpdateMetaDto) {
-    return `This action updates a #${id} meta`;
+  async update(id: number, updateMetaDto: UpdateMetaDto) {
+    const data: any = { ...updateMetaDto };
+    if (updateMetaDto.prazo) {
+      data.prazo = new Date(updateMetaDto.prazo);
+    }
+    return this.prisma.meta.update({
+      where: { id },
+      data,
+      include: {
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} meta`;
+  async remove(id: number) {
+    return this.prisma.meta.delete({
+      where: { id },
+    });
   }
 }

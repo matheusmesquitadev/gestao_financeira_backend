@@ -1,26 +1,56 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTransacoeDto } from './dto/create-transacoe.dto';
 import { UpdateTransacoeDto } from './dto/update-transacoe.dto';
 
 @Injectable()
 export class TransacoesService {
-  create(createTransacoeDto: CreateTransacoeDto) {
-    return 'This action adds a new transacoe';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(createTransacoeDto: CreateTransacoeDto) {
+    return this.prisma.transacao.create({
+      data: {
+        ...createTransacoeDto,
+        data: new Date(createTransacoeDto.data),
+      },
+    });
   }
 
-  findAll() {
-    return `This action returns all transacoes`;
+  async findAll() {
+    return this.prisma.transacao.findMany({
+      include: {
+        categoria: true,
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} transacoe`;
+  async findOne(id: number) {
+    return this.prisma.transacao.findUnique({
+      where: { id },
+      include: {
+        categoria: true,
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  update(id: number, updateTransacoeDto: UpdateTransacoeDto) {
-    return `This action updates a #${id} transacoe`;
+  async update(id: number, updateTransacoeDto: UpdateTransacoeDto) {
+    const data: any = { ...updateTransacoeDto };
+    if (updateTransacoeDto.data) {
+      data.data = new Date(updateTransacoeDto.data);
+    }
+    return this.prisma.transacao.update({
+      where: { id },
+      data,
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} transacoe`;
+  async remove(id: number) {
+    return this.prisma.transacao.delete({
+      where: { id },
+    });
   }
 }

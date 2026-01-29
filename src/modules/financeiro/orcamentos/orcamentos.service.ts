@@ -1,26 +1,59 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateOrcamentoDto } from './dto/create-orcamento.dto';
 import { UpdateOrcamentoDto } from './dto/update-orcamento.dto';
 
 @Injectable()
 export class OrcamentosService {
-  create(createOrcamentoDto: CreateOrcamentoDto) {
-    return 'This action adds a new orcamento';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(createOrcamentoDto: CreateOrcamentoDto) {
+    return this.prisma.orcamento.create({
+      data: createOrcamentoDto,
+      include: {
+        categoria: true,
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  findAll() {
-    return `This action returns all orcamentos`;
+  async findAll() {
+    return this.prisma.orcamento.findMany({
+      include: {
+        categoria: true,
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} orcamento`;
+  async findOne(id: number) {
+    return this.prisma.orcamento.findUnique({
+      where: { id },
+      include: {
+        categoria: true,
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  update(id: number, updateOrcamentoDto: UpdateOrcamentoDto) {
-    return `This action updates a #${id} orcamento`;
+  async update(id: number, updateOrcamentoDto: UpdateOrcamentoDto) {
+    return this.prisma.orcamento.update({
+      where: { id },
+      data: updateOrcamentoDto,
+      include: {
+        categoria: true,
+        usuario: true,
+        grupo: true,
+      },
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} orcamento`;
+  async remove(id: number) {
+    return this.prisma.orcamento.delete({
+      where: { id },
+    });
   }
 }
