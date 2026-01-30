@@ -12,6 +12,7 @@ async function bootstrap() {
     origin: [
       'http://localhost:5173',  // Vite dev local
       'http://localhost:3000',  // Outra porta local
+      'http://localhost:3001',  // Outra porta local
       'https://relatorio-financeiro-ten.vercel.app', // Produção
       'https://gestao-financeira-react.vercel.app', // Produção frontend
       process.env.FRONTEND_URL, // Variável de ambiente
