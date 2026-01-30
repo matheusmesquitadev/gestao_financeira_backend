@@ -68,4 +68,34 @@ export class GruposService {
       where: { id },
     });
   }
+
+  async addMembro(grupoId: number, usuarioId: number) {
+    return this.prisma.membroGrupo.create({
+      data: {
+        grupoId,
+        usuarioId,
+      },
+      include: {
+        usuario: true,
+      },
+    });
+  }
+
+  async removeMembro(grupoId: number, usuarioId: number) {
+    return this.prisma.membroGrupo.delete({
+      where: {
+        grupoId_usuarioId: {
+          grupoId,
+          usuarioId,
+        },
+      },
+    });
+  }
+
+  async getMembrosByGrupo(grupoId: number) {
+    return this.prisma.membroGrupo.findMany({
+      where: { grupoId },
+      include: { usuario: true },
+    });
+  }
 }

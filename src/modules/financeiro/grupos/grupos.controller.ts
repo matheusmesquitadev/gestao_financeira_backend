@@ -31,4 +31,19 @@ export class GruposController {
   remove(@Param('id') id: string) {
     return this.gruposService.remove(+id);
   }
+
+  @Post(':id/membros')
+  addMembro(@Param('id') id: string, @Body() body: { usuarioId: number }) {
+    return this.gruposService.addMembro(+id, body.usuarioId);
+  }
+
+  @Delete(':id/membros/:usuarioId')
+  removeMembro(@Param('id') id: string, @Param('usuarioId') usuarioId: string) {
+    return this.gruposService.removeMembro(+id, +usuarioId);
+  }
+
+  @Get(':id/membros')
+  getMembrosByGrupo(@Param('id') id: string) {
+    return this.gruposService.getMembrosByGrupo(+id);
+  }
 }
