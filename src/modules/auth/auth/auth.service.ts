@@ -19,7 +19,7 @@ export class AuthService {
 
     if (!usuario) {
       throw new UnauthorizedException('Email ou senha incorretos');
-    }
+    } // sei que lá
 
     // 2. Comparar senhas
     const senhaValida = await bcrypt.compare(senha, usuario.senha);
