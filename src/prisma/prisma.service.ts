@@ -40,4 +40,28 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   get usuario() {
     return this.prisma.usuario;
   }
+
+  get categoria() {
+    return this.prisma.categoria;
+  }
+
+  get transacao() {
+    return this.prisma.transacao;
+  }
+
+  get orcamento() {
+    return this.prisma.orcamento;
+  }
+
+  get meta() {
+    return this.prisma.meta;
+  }
+
+  get grupo() {
+    return this.prisma.grupo;
+  }
+
+  get membroGrupo() {
+    return this.prisma.membroGrupo;
+  }
 }
