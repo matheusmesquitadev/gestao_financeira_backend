@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../../prisma/prisma.service';
 import { CreateMetaDto } from './dto/create-meta.dto';
 import { UpdateMetaDto } from './dto/update-meta.dto';
 
@@ -31,29 +31,55 @@ export class MetasService {
   }
 
   // NOVO: Método seguro que filtra por usuário
+  // async findAllByUser(userId: number) {
+  //   return this.prisma.meta.findMany({
+  //     where: {
+  //       OR: [
+  //         { usuarioId: userId }, // Metas pessoais do usuário
+  //         {
+  //           grupo: {
+  //             membros: {
+  //               some: { usuarioId: userId } // Metas dos grupos que o usuário participa
+  //             }
+  //           }
+  //         }
+  //       ]
+  //     },
+  //     include: {
+  //       usuario: true,
+  //       grupo: true,
+  //     },
+  //     orderBy: {
+  //       criadaEm: 'desc'
+  //     }
+  //   });
+  // }
   async findAllByUser(userId: number) {
-    return this.prisma.meta.findMany({
-      where: {
-        OR: [
-          { usuarioId: userId }, // Metas pessoais do usuário
-          {
-            grupo: {
-              membros: {
-                some: { usuarioId: userId } // Metas dos grupos que o usuário participa
-              }
-            }
-          }
-        ]
-      },
-      include: {
-        usuario: true,
-        grupo: true,
-      },
-      orderBy: {
-        criadaEm: 'desc'
-      }
-    });
-  }
+  // Buscar IDs dos grupos que o usuário participa primeiro
+  const gruposDoUsuario = await this.prisma.membroGrupo.findMany({
+    where: { usuarioId: userId },
+    select: { grupoId: true }
+  });
+
+  const grupoIds = gruposDoUsuario.map(g => g.grupoId);
+
+  // Agora fazer uma query mais simples
+  return this.prisma.meta.findMany({
+    where: {
+      OR: [
+        { usuarioId: userId },
+        { grupoId: { in: grupoIds } } // Muito mais rápido!
+      ]
+    },
+    include: {
+      usuario: true,
+      grupo: true,
+    },
+    orderBy: {
+      criadoEm: 'desc'
+    }
+  });
+}
 
   async findOne(id: number) {
     return this.prisma.meta.findUnique({
