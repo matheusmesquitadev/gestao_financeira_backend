@@ -53,3 +53,4 @@ bootstrap().catch(error => {
   console.error('❌ Erro ao iniciar aplicação:', error);
   process.exit(1);
 });
+///AAAAAAAAAAAAAAAAAAAA TESTE
